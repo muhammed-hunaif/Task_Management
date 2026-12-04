@@ -1,4 +1,4 @@
-import { PRIORITIES, STATUSES } from '../constants';
+import { LIMITS, PRIORITIES, STATUSES } from '../constants';
 
 export default function TaskFilters({ filters, onChange, onReset, employees, showAssignee }) {
   const set = (e) => onChange({ [e.target.name]: e.target.value });
@@ -15,6 +15,7 @@ export default function TaskFilters({ filters, onChange, onReset, employees, sho
           className="input pl-9"
           placeholder="Search by title…"
           value={filters.search}
+          maxLength={LIMITS.SEARCH_MAX}
           onChange={set}
           aria-label="Search by title"
         />

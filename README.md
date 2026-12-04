@@ -146,6 +146,9 @@ The app runs at `http://localhost:5173`.
 | `REFRESH_TOKEN_EXPIRES_IN` | no | `7d` | Refresh token and cookie lifetime (renewed on each refresh) |
 | `REFRESH_REUSE_GRACE_SECONDS` | no | `30` | Window in which a just-rotated refresh token is still accepted (concurrent tabs) |
 | `COOKIE_SAME_SITE` | no | `lax` | `lax` (default), `strict` or `none`. Use `none` only for a cross-site deployment without a proxy (see Deployment) |
+| `MAX_SESSIONS_PER_USER` | no | `10` | Concurrent logged-in devices per user; the oldest session is dropped beyond this |
+| `BCRYPT_SALT_ROUNDS` | no | `10` | bcrypt cost factor (8 to 15) |
+| `JSON_BODY_LIMIT` | no | `100kb` | Maximum JSON request body size |
 | `CLIENT_URL` | **yes in prod** | `http://localhost:5173,https://your-app.vercel.app` | CORS allow-list (credentials enabled), comma-separated, no trailing slash |
 | `ADMIN_SIGNUP_KEY` | recommended | `some-secret` | Required to register as Admin. If empty, Admin sign-up is open |
 
@@ -155,7 +158,10 @@ Generate a JWT secret with: `node -e "console.log(require('crypto').randomBytes(
 
 | Variable | Example | Purpose |
 |---|---|---|
-| `VITE_API_URL` | `http://localhost:5000/api` | Backend base URL, including `/api`, no trailing slash. Inlined at **build time** |
+| `VITE_API_URL` | `http://localhost:5000/api` (dev) or `/api` (Vercel proxy) | Backend base URL, including `/api`. Inlined at **build time**. If unset, dev uses `http://localhost:5000/api` and production uses `/api` |
+| `VITE_API_TIMEOUT_MS` | `20000` | Optional request timeout |
+
+All backend settings are read and validated in one place, `backend/config/env.js`. The server refuses to start with a clear message if a value is missing or invalid (for example `ACCESS_TOKEN_EXPIRES_IN=15 minutes`). Domain values (roles, statuses, priorities, field limits, page sizes) live in `backend/config/constants.js`, mirrored in `frontend/src/constants.js`. Frontend environment reads are confined to `frontend/src/config.js`.
 
 ---
 
@@ -173,7 +179,7 @@ All responses look like `{ success, ... }`. Errors look like `{ success:false, m
 | GET | `/api/auth/me` | Auth | Current user |
 | GET | `/api/users?role=Employee` | Admin | List users (for assign and filter dropdowns) |
 | GET | `/api/dashboard/stats` | Auth | `{total, pending, inProgress, completed}`, scoped by role |
-| GET | `/api/tasks` | Auth | Query: `page`, `limit` (≤100), `search`, `status`, `priority`, `assignedTo` (admin), `sortBy`, `order` → `{tasks, pagination:{total,page,limit,totalPages}}` |
+| GET | `/api/tasks` | Auth | Query: `page`, `limit` (≤100), `search`, `status`, `priority`, `assignedTo` (admin), `sortBy` (`createdAt`, `updatedAt`, `dueDate`, `title`), `order` (`asc`/`desc`) → `{tasks, pagination:{total,page,limit,totalPages}}` |
 | GET | `/api/tasks/:id` | Admin or assignee | Single task |
 | POST | `/api/tasks` | Admin | Create: `title`, `dueDate`, `assignedTo` (an Employee id) required; `description`, `priority`, `status` optional |
 | PUT | `/api/tasks/:id` | Admin | Partial update of any field |

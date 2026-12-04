@@ -4,7 +4,8 @@ const asyncHandler = require('../utils/asyncHandler');
 const { signAccessToken } = require('../utils/tokens');
 const { setRefreshCookie, clearRefreshCookie, readRefreshCookie } = require('../utils/refreshCookie');
 const { createSession, rotateSession, revokeSession } = require('../services/sessionService');
-const { ROLES } = require('../config/constants');
+const config = require('../config/env');
+const { ROLES, LIMITS } = require('../config/constants');
 
 const publicUser = (user) => ({ _id: user._id, name: user.name, email: user.email, role: user.role });
 
@@ -14,7 +15,7 @@ const sendNewSession = async (req, res, user, status = 200) => {
   const previous = readRefreshCookie(req);
   if (previous) await revokeSession(previous);
 
-  const { refreshToken, expiresAt } = await createSession(user._id, req.get('user-agent'));
+  const { refreshToken, expiresAt } = await createSession(user._id, (req.get('user-agent') || '').slice(0, LIMITS.USER_AGENT_MAX));
   setRefreshCookie(res, refreshToken, expiresAt);
   res.status(status).json({ success: true, accessToken: signAccessToken(user), user: publicUser(user) });
 };
@@ -24,7 +25,7 @@ const register = asyncHandler(async (req, res) => {
   const { name, email, password, role = ROLES.EMPLOYEE, adminKey } = req.body;
 
   // Admin sign-up is gated by ADMIN_SIGNUP_KEY when it is configured
-  if (role === ROLES.ADMIN && process.env.ADMIN_SIGNUP_KEY && adminKey !== process.env.ADMIN_SIGNUP_KEY) {
+  if (role === ROLES.ADMIN && config.adminSignupKey && adminKey !== config.adminSignupKey) {
     throw new ApiError(403, 'Invalid admin key');
   }
 

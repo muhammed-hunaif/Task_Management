@@ -10,10 +10,11 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { ROUTES } from '../constants';
 
 const navItems = [
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/tasks', label: 'Tasks' },
+  { to: ROUTES.DASHBOARD, label: 'Dashboard' },
+  { to: ROUTES.TASKS, label: 'Tasks' },
 ];
 
 const linkClass = ({ isActive }) =>
@@ -28,7 +29,7 @@ export default function Layout() {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/login', { replace: true });
+    navigate(ROUTES.LOGIN, { replace: true });
   };
 
   const initials = user?.name
@@ -43,7 +44,7 @@ export default function Layout() {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-8">
-            <NavLink to="/dashboard" className="flex items-center gap-2">
+            <NavLink to={ROUTES.DASHBOARD} className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="3">
                   <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />

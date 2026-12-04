@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-const { ROLES } = require('../config/constants');
+const config = require('../config/env');
+const { ROLES, LIMITS } = require('../config/constants');
 
 // One entry per logged-in device. Only hashes of refresh tokens are stored.
 const sessionSchema = new mongoose.Schema(
@@ -21,7 +22,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Name is required'],
       trim: true,
-      maxlength: 50,
+      maxlength: LIMITS.NAME_MAX,
     },
     email: {
       type: String,
@@ -33,7 +34,7 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: [true, 'Password is required'],
-      minlength: 6,
+      minlength: LIMITS.PASSWORD_MIN,
       select: false, // never returned unless explicitly requested
     },
     role: {
@@ -52,7 +53,7 @@ const userSchema = new mongoose.Schema(
 
 userSchema.pre('save', async function hashPassword(next) {
   if (!this.isModified('password')) return next();
-  const salt = await bcrypt.genSalt(10);
+  const salt = await bcrypt.genSalt(config.bcryptSaltRounds);
   this.password = await bcrypt.hash(this.password, salt);
   next();
 });

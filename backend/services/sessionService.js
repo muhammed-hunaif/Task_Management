@@ -1,10 +1,8 @@
 const mongoose = require('mongoose');
 const User = require('../models/User');
+const config = require('../config/env');
 const ApiError = require('../utils/ApiError');
 const { signRefreshToken, verifyRefreshToken, hashToken } = require('../utils/tokens');
-
-const MAX_SESSIONS_PER_USER = 10;
-const graceMs = () => Number(process.env.REFRESH_REUSE_GRACE_SECONDS ?? 30) * 1000;
 
 const sessionExpired = () => new ApiError(401, 'Session expired, please log in again', undefined, 'SESSION_EXPIRED');
 
@@ -15,7 +13,7 @@ const toObjectId = (id) => {
 
 /**
  * Starts a new session (one per login/device) and returns its refresh token.
- * Expired sessions are pruned and only the newest MAX_SESSIONS_PER_USER are kept.
+ * Expired sessions are pruned and only the newest config.maxSessionsPerUser are kept.
  */
 const createSession = async (userId, userAgent = '') => {
   const sid = new mongoose.Types.ObjectId();
@@ -28,8 +26,8 @@ const createSession = async (userId, userAgent = '') => {
     {
       $push: {
         sessions: {
-          $each: [{ _id: sid, tokenHash: hashToken(token), expiresAt, userAgent: userAgent.slice(0, 200), lastUsedAt: now }],
-          $slice: -MAX_SESSIONS_PER_USER,
+          $each: [{ _id: sid, tokenHash: hashToken(token), expiresAt, userAgent, lastUsedAt: now }],
+          $slice: -config.maxSessionsPerUser,
         },
       },
     }
@@ -81,7 +79,7 @@ const rotateSession = async (presentedToken) => {
   const session = user.sessions.id(sid);
   if (!session) throw sessionExpired(); // logged out, pruned or revoked
 
-  const withinGrace = session.rotatedAt && now - session.rotatedAt <= graceMs();
+  const withinGrace = session.rotatedAt && now - session.rotatedAt <= config.refreshReuseGraceMs;
   if (session.prevTokenHash === presentedHash && withinGrace) {
     return { user, refreshToken: null, expiresAt: null };
   }

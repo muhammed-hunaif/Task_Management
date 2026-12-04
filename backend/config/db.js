@@ -1,10 +1,8 @@
 const mongoose = require('mongoose');
+const config = require('./env');
 
 const connectDB = async () => {
-  if (!process.env.MONGO_URI) {
-    throw new Error('MONGO_URI is not defined in environment variables');
-  }
-  const conn = await mongoose.connect(process.env.MONGO_URI);
+  const conn = await mongoose.connect(config.mongoUri);
   console.log(`MongoDB connected: ${conn.connection.host}`);
 };
 

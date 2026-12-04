@@ -7,6 +7,8 @@ import { useAuth } from '../context/AuthContext.jsx';
 import StatCard from '../components/StatCard.jsx';
 import Alert from '../components/Alert.jsx';
 import { PriorityBadge, StatusBadge } from '../components/Badges.jsx';
+import { ROUTES, TASK_DEFAULT_LIST, TASK_STATUS, UI } from '../constants';
+import { formatDueDate } from '../utils/date';
 
 const icon = (d) => (
   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -16,9 +18,9 @@ const icon = (d) => (
 
 const cards = [
   { key: 'total', label: 'Total Tasks', tone: 'indigo', icon: icon('M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2') },
-  { key: 'pending', label: 'Pending', tone: 'amber', icon: icon('M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z') },
-  { key: 'inProgress', label: 'In Progress', tone: 'sky', icon: icon('M13 10V3L4 14h7v7l9-11h-7z') },
-  { key: 'completed', label: 'Completed', tone: 'emerald', icon: icon('M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z') },
+  { key: 'pending', label: TASK_STATUS.PENDING, tone: 'amber', icon: icon('M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z') },
+  { key: 'inProgress', label: TASK_STATUS.IN_PROGRESS, tone: 'sky', icon: icon('M13 10V3L4 14h7v7l9-11h-7z') },
+  { key: 'completed', label: TASK_STATUS.COMPLETED, tone: 'emerald', icon: icon('M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z') },
 ];
 
 export default function Dashboard() {
@@ -30,7 +32,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([fetchStats(), fetchTasks({ page: 1, limit: 5, sortBy: 'createdAt', order: 'desc' })])
+    Promise.all([fetchStats(), fetchTasks({ ...TASK_DEFAULT_LIST, page: 1, limit: UI.RECENT_TASKS_COUNT })])
       .then(([s, t]) => {
         if (!active) return;
         setStats(s.stats);
@@ -54,7 +56,7 @@ export default function Dashboard() {
             {isAdmin ? 'Overview of all tasks across your team.' : 'Overview of the tasks assigned to you.'}
           </p>
         </div>
-        <Link to="/tasks" className="btn-primary self-start sm:self-auto">
+        <Link to={ROUTES.TASKS} className="btn-primary self-start sm:self-auto">
           {isAdmin ? 'Manage tasks' : 'View my tasks'}
         </Link>
       </div>
@@ -82,7 +84,7 @@ export default function Dashboard() {
       <div className="card overflow-hidden">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <h2 className="font-semibold text-slate-900">Recent tasks</h2>
-          <Link to="/tasks" className="text-sm font-medium text-indigo-600 hover:text-indigo-700">
+          <Link to={ROUTES.TASKS} className="text-sm font-medium text-indigo-600 hover:text-indigo-700">
             View all
           </Link>
         </div>
@@ -101,7 +103,7 @@ export default function Dashboard() {
                 <div className="min-w-0">
                   <p className="truncate font-medium text-slate-900">{t.title}</p>
                   <p className="text-xs text-slate-500">
-                    Due {new Date(t.dueDate).toLocaleDateString()}
+                    Due {formatDueDate(t.dueDate)}
                     {isAdmin && t.assignedTo && ` · ${t.assignedTo.name}`}
                   </p>
                 </div>

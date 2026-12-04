@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getErrorMessage } from '../api/axios';
-import { ROLES } from '../constants';
+import { LIMITS, ROLES, ROUTES } from '../constants';
 import Alert from '../components/Alert.jsx';
 import Spinner from '../components/Spinner.jsx';
 import AuthLayout from './AuthLayout.jsx';
@@ -25,8 +25,9 @@ export default function Register() {
   const validate = () => {
     const er = {};
     if (!form.name.trim()) er.name = 'Name is required';
+    else if (form.name.trim().length > LIMITS.NAME_MAX) er.name = `Name must be at most ${LIMITS.NAME_MAX} characters`;
     if (!EMAIL_RE.test(form.email)) er.email = 'Enter a valid email';
-    if (form.password.length < 6) er.password = 'Password must be at least 6 characters';
+    if (form.password.length < LIMITS.PASSWORD_MIN) er.password = `Password must be at least ${LIMITS.PASSWORD_MIN} characters`;
     if (form.confirm !== form.password) er.confirm = 'Passwords do not match';
     if (form.role === ROLES.ADMIN && !form.adminKey) er.adminKey = 'Admin key is required';
     setErrors(er);
@@ -41,7 +42,7 @@ export default function Register() {
     try {
       const { confirm, adminKey, ...payload } = form;
       await register(form.role === ROLES.ADMIN ? { ...payload, adminKey } : payload);
-      navigate('/dashboard', { replace: true });
+      navigate(ROUTES.DASHBOARD, { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
       setSubmitting(false);
@@ -57,7 +58,7 @@ export default function Register() {
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/login" className="font-medium text-indigo-600 hover:text-indigo-700">
+          <Link to={ROUTES.LOGIN} className="font-medium text-indigo-600 hover:text-indigo-700">
             Sign in
           </Link>
         </>
@@ -67,7 +68,7 @@ export default function Register() {
         <Alert onClose={() => setError('')}>{error}</Alert>
         <div>
           <label className="label" htmlFor="name">Full name</label>
-          <input id="name" name="name" className="input" value={form.name} onChange={change} autoComplete="name" />
+          <input id="name" name="name" className="input" value={form.name} onChange={change} autoComplete="name" maxLength={LIMITS.NAME_MAX} />
           {fieldError('name')}
         </div>
         <div>

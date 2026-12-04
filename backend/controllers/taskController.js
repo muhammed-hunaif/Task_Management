@@ -2,7 +2,7 @@ const Task = require('../models/Task');
 const User = require('../models/User');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
-const { ROLES } = require('../config/constants');
+const { ROLES, PAGINATION, SORT_ORDERS, TASK_DEFAULT_SORT } = require('../config/constants');
 
 const POPULATE = [
   { path: 'assignedTo', select: 'name email role' },
@@ -32,9 +32,16 @@ const findAccessibleTask = async (id, user) => {
 
 // GET /api/tasks?page=&limit=&search=&status=&priority=&assignedTo=&sortBy=&order=
 const getTasks = asyncHandler(async (req, res) => {
-  const page = req.query.page || 1;
-  const limit = req.query.limit || 10;
-  const { search, status, priority, assignedTo, sortBy = 'createdAt', order = 'desc' } = req.query;
+  const page = req.query.page || PAGINATION.DEFAULT_PAGE;
+  const limit = req.query.limit || PAGINATION.DEFAULT_LIMIT;
+  const {
+    search,
+    status,
+    priority,
+    assignedTo,
+    sortBy = TASK_DEFAULT_SORT.sortBy,
+    order = TASK_DEFAULT_SORT.order,
+  } = req.query;
 
   const filter = {};
   if (search) filter.title = { $regex: escapeRegex(search), $options: 'i' };
@@ -49,7 +56,7 @@ const getTasks = asyncHandler(async (req, res) => {
     Task.countDocuments(filter),
     Task.find(filter)
       .populate(POPULATE)
-      .sort({ [sortBy]: order === 'asc' ? 1 : -1, _id: -1 })
+      .sort({ [sortBy]: order === SORT_ORDERS.ASC ? 1 : -1, _id: -1 })
       .skip((page - 1) * limit)
       .limit(limit),
   ]);

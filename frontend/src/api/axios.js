@@ -1,6 +1,8 @@
 import axios from 'axios';
+import config from '../config';
 
-const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const baseURL = config.apiUrl;
+const timeout = config.apiTimeoutMs;
 
 /* ------------------------------------------------------------------ *
  * Access token: kept ONLY in memory (never localStorage/sessionStorage),
@@ -17,11 +19,11 @@ const api = axios.create({
   baseURL,
   withCredentials: true, // send/receive the refresh cookie
   headers: { 'Content-Type': 'application/json' },
-  timeout: 20000,
+  timeout,
 });
 
 // Bare client without interceptors for refresh/logout, so a failing refresh can never recurse
-export const authClient = axios.create({ baseURL, withCredentials: true, timeout: 20000 });
+export const authClient = axios.create({ baseURL, withCredentials: true, timeout });
 
 /* AuthContext registers these so the interceptor can update React state */
 const handlers = { refreshed: () => {}, expired: () => {} };

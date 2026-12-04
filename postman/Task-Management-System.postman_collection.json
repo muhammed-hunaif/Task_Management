@@ -368,7 +368,7 @@
                 {
                   "key": "sortBy",
                   "value": "createdAt",
-                  "description": "createdAt | dueDate | title | priority | status"
+                  "description": "createdAt | updatedAt | dueDate | title"
                 },
                 {
                   "key": "order",

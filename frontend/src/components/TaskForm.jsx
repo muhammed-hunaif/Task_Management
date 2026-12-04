@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { PRIORITIES, STATUSES } from '../constants';
+import { LIMITS, PRIORITIES, STATUSES, TASK_DEFAULTS } from '../constants';
+import { toDateInput } from '../utils/date';
 import Alert from './Alert.jsx';
 import Spinner from './Spinner.jsx';
 
-const toDateInput = (value) => (value ? new Date(value).toISOString().slice(0, 10) : '');
-
-const emptyTask = { title: '', description: '', priority: 'Medium', status: 'Pending', dueDate: '', assignedTo: '' };
+const emptyTask = { title: '', description: '', ...TASK_DEFAULTS, dueDate: '', assignedTo: '' };
 
 // Admin-only create/edit form
 export default function TaskForm({ task, employees, onSubmit, onCancel }) {
@@ -33,8 +32,10 @@ export default function TaskForm({ task, employees, onSubmit, onCancel }) {
   const validate = () => {
     const er = {};
     if (!form.title.trim()) er.title = 'Title is required';
-    else if (form.title.length > 100) er.title = 'Title must be at most 100 characters';
-    if (form.description.length > 1000) er.description = 'Description must be at most 1000 characters';
+    else if (form.title.length > LIMITS.TITLE_MAX) er.title = `Title must be at most ${LIMITS.TITLE_MAX} characters`;
+    if (form.description.length > LIMITS.DESCRIPTION_MAX) {
+      er.description = `Description must be at most ${LIMITS.DESCRIPTION_MAX} characters`;
+    }
     if (!form.dueDate) er.dueDate = 'Due date is required';
     if (!form.assignedTo) er.assignedTo = 'Select an employee';
     setErrors(er);
@@ -62,13 +63,13 @@ export default function TaskForm({ task, employees, onSubmit, onCancel }) {
 
       <div>
         <label className="label" htmlFor="title">Title *</label>
-        <input id="title" name="title" className="input" value={form.title} onChange={change} maxLength={100} placeholder="e.g. Prepare quarterly report" />
+        <input id="title" name="title" className="input" value={form.title} onChange={change} maxLength={LIMITS.TITLE_MAX} placeholder="e.g. Prepare quarterly report" />
         {fieldError('title')}
       </div>
 
       <div>
         <label className="label" htmlFor="description">Description</label>
-        <textarea id="description" name="description" rows={3} className="input resize-y" value={form.description} onChange={change} maxLength={1000} placeholder="Optional details" />
+        <textarea id="description" name="description" rows={3} className="input resize-y" value={form.description} onChange={change} maxLength={LIMITS.DESCRIPTION_MAX} placeholder="Optional details" />
         {fieldError('description')}
       </div>
 

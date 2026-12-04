@@ -1,10 +1,10 @@
 const { body } = require('express-validator');
-const { ROLES } = require('../config/constants');
+const { ROLES, LIMITS } = require('../config/constants');
 
 const registerRules = [
-  body('name').trim().notEmpty().withMessage('Name is required').isLength({ max: 50 }).withMessage('Name must be at most 50 characters'),
+  body('name').trim().notEmpty().withMessage('Name is required').isLength({ max: LIMITS.NAME_MAX }).withMessage(`Name must be at most ${LIMITS.NAME_MAX} characters`),
   body('email').trim().notEmpty().withMessage('Email is required').isEmail().withMessage('Enter a valid email').customSanitizer((v) => v.toLowerCase()),
-  body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
+  body('password').isLength({ min: LIMITS.PASSWORD_MIN }).withMessage(`Password must be at least ${LIMITS.PASSWORD_MIN} characters`),
   body('role')
     .optional()
     .isIn(Object.values(ROLES))

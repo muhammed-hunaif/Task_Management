@@ -1,3 +1,5 @@
+const config = require('../config/env');
+
 const notFound = (req, res, next) => {
   res.status(404);
   next(new Error(`Route not found: ${req.method} ${req.originalUrl}`));
@@ -35,16 +37,27 @@ const errorHandler = (err, req, res, next) => {
   } else if (err.type === 'entity.parse.failed') {
     statusCode = 400;
     message = 'Malformed JSON body';
+  } else if (err.type === 'entity.too.large') {
+    statusCode = 413;
+    message = 'Request body too large';
   }
 
-  if (statusCode >= 500) console.error(err);
+  if (statusCode >= 500) {
+    console.error(err);
+    // Never leak internal error details (DB errors, stack traces) to clients in production
+    if (config.isProd) {
+      message = 'Internal server error';
+      errors = undefined;
+      code = undefined;
+    }
+  }
 
   res.status(statusCode).json({
     success: false,
     message,
     ...(code && { code }),
     ...(errors && { errors }),
-    ...(process.env.NODE_ENV === 'development' && statusCode >= 500 && { stack: err.stack }),
+    ...(config.isDev && statusCode >= 500 && { stack: err.stack }),
   });
 };
 

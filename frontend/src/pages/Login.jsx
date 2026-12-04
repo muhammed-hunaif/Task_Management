@@ -5,6 +5,7 @@ import { getErrorMessage } from '../api/axios';
 import Alert from '../components/Alert.jsx';
 import Spinner from '../components/Spinner.jsx';
 import AuthLayout from './AuthLayout.jsx';
+import { ROUTES } from '../constants';
 
 export default function Login() {
   const { login } = useAuth();
@@ -23,7 +24,7 @@ export default function Login() {
     setSubmitting(true);
     try {
       await login(form);
-      navigate(location.state?.from?.pathname || '/dashboard', { replace: true });
+      navigate(location.state?.from?.pathname || ROUTES.DASHBOARD, { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
       setSubmitting(false);
@@ -37,7 +38,7 @@ export default function Login() {
       footer={
         <>
           Don&apos;t have an account?{' '}
-          <Link to="/register" className="font-medium text-indigo-600 hover:text-indigo-700">
+          <Link to={ROUTES.REGISTER} className="font-medium text-indigo-600 hover:text-indigo-700">
             Create one
           </Link>
         </>

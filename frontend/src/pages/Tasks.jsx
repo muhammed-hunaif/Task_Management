@@ -3,7 +3,8 @@ import { createTask, deleteTask, fetchTasks, updateTask, updateTaskStatus } from
 import { fetchUsers } from '../api/users';
 import { getErrorMessage } from '../api/axios';
 import { useAuth } from '../context/AuthContext.jsx';
-import { ROLES, STATUSES } from '../constants';
+import { ROLES, STATUSES, TASK_DEFAULT_LIST, UI } from '../constants';
+import { formatDueDate, isOverdue } from '../utils/date';
 import useDebounce from '../hooks/useDebounce';
 import TaskFilters from '../components/TaskFilters.jsx';
 import TaskForm from '../components/TaskForm.jsx';
@@ -13,12 +14,8 @@ import Alert from '../components/Alert.jsx';
 import Spinner from '../components/Spinner.jsx';
 import { PriorityBadge, StatusBadge } from '../components/Badges.jsx';
 
-const LIMIT = 10;
+const LIMIT = UI.TASKS_PAGE_SIZE;
 const emptyFilters = { search: '', status: '', priority: '', assignedTo: '' };
-
-const formatDate = (d) => new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
-
-const isOverdue = (t) => t.status !== 'Completed' && new Date(t.dueDate) < new Date(new Date().toDateString());
 
 export default function Tasks() {
   const { isAdmin } = useAuth();
@@ -34,13 +31,14 @@ export default function Tasks() {
   const [deleting, setDeleting] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
 
-  const debouncedSearch = useDebounce(filters.search);
+  const debouncedSearch = useDebounce(filters.search, UI.SEARCH_DEBOUNCE_MS);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const res = await fetchTasks({
+        ...TASK_DEFAULT_LIST,
         page,
         limit: LIMIT,
         search: debouncedSearch.trim(),
@@ -74,7 +72,7 @@ export default function Tasks() {
 
   useEffect(() => {
     if (!notice) return undefined;
-    const t = setTimeout(() => setNotice(''), 3000);
+    const t = setTimeout(() => setNotice(''), UI.NOTICE_TIMEOUT_MS);
     return () => clearTimeout(t);
   }, [notice]);
 
@@ -238,7 +236,7 @@ export default function Tasks() {
                         <td className="px-4 py-3"><PriorityBadge priority={t.priority} /></td>
                         <td className="px-4 py-3"><StatusBadge status={t.status} /></td>
                         <td className={`whitespace-nowrap px-4 py-3 ${isOverdue(t) ? 'font-medium text-red-600' : 'text-slate-600'}`}>
-                          {formatDate(t.dueDate)}
+                          {formatDueDate(t.dueDate)}
                           {isOverdue(t) && <span className="block text-xs">Overdue</span>}
                         </td>
                         <td className="px-4 py-3">{isAdmin ? adminActions(t) : statusControl(t)}</td>
@@ -262,7 +260,7 @@ export default function Tasks() {
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                       <StatusBadge status={t.status} />
                       <span className={isOverdue(t) ? 'font-medium text-red-600' : ''}>
-                        Due {formatDate(t.dueDate)}
+                        Due {formatDueDate(t.dueDate)}
                         {isOverdue(t) && ' (overdue)'}
                       </span>
                       {isAdmin && t.assignedTo && <span>→ {t.assignedTo.name}</span>}

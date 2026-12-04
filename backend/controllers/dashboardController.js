@@ -1,6 +1,6 @@
 const Task = require('../models/Task');
 const asyncHandler = require('../utils/asyncHandler');
-const { ROLES } = require('../config/constants');
+const { ROLES, TASK_STATUS } = require('../config/constants');
 
 // GET /api/dashboard/stats — Admin: all tasks, Employee: own tasks
 const getStats = asyncHandler(async (req, res) => {
@@ -14,9 +14,9 @@ const getStats = asyncHandler(async (req, res) => {
   const byStatus = Object.fromEntries(grouped.map((g) => [g._id, g.count]));
   const stats = {
     total: grouped.reduce((sum, g) => sum + g.count, 0),
-    pending: byStatus.Pending || 0,
-    inProgress: byStatus['In Progress'] || 0,
-    completed: byStatus.Completed || 0,
+    pending: byStatus[TASK_STATUS.PENDING] || 0,
+    inProgress: byStatus[TASK_STATUS.IN_PROGRESS] || 0,
+    completed: byStatus[TASK_STATUS.COMPLETED] || 0,
   };
 
   res.json({ success: true, stats });

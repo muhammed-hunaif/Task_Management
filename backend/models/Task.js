@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const { TASK_STATUSES, TASK_PRIORITIES } = require('../config/constants');
+const { TASK_STATUSES, TASK_PRIORITIES, TASK_DEFAULTS, LIMITS } = require('../config/constants');
 
 const taskSchema = new mongoose.Schema(
   {
@@ -7,23 +7,23 @@ const taskSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Title is required'],
       trim: true,
-      maxlength: 100,
+      maxlength: LIMITS.TITLE_MAX,
     },
     description: {
       type: String,
       trim: true,
-      maxlength: 1000,
+      maxlength: LIMITS.DESCRIPTION_MAX,
       default: '',
     },
     priority: {
       type: String,
       enum: TASK_PRIORITIES,
-      default: 'Medium',
+      default: TASK_DEFAULTS.priority,
     },
     status: {
       type: String,
       enum: TASK_STATUSES,
-      default: 'Pending',
+      default: TASK_DEFAULTS.status,
     },
     dueDate: {
       type: Date,
